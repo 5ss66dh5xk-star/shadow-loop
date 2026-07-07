@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7fbf8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shadow Loop">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="shadow-loop-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="shadow-loop-icon.svg">
+  <title>Shadow Loop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7fbf8;
+      --surface: #ffffff;
+      --text: #15201c;
+      --muted: #6b7771;
+      --line: #dce6e0;
+      --accent: #1f9d68;
+      --accent-dark: #14764d;
+      --blue: #416d9c;
+      --soft: #eaf4ee;
+      --danger: #d94c42;
+      --shadow: 0 18px 40px rgba(22, 42, 32, .12);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: min(100%, 460px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 2px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.1;
+    }
+
+    .status {
+      flex: none;
+      max-width: 150px;
+      overflow: hidden;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.78);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0e1714;
+      box-shadow: var(--shadow);
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        linear-gradient(140deg, rgba(31,157,104,.16), transparent 46%),
+        #0e1714;
+    }
+
+    .video-frame iframe,
+    .video-frame video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .empty-video {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      color: #d9e7df;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .source {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px;
+      background: var(--surface);
+    }
+
+    .source input {
+      min-width: 0;
+      height: 42px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      outline: 0;
+    }
+
+    .source input:focus,
+    textarea:focus {
+      border-color: rgba(31,157,104,.65);
+      box-shadow: 0 0 0 3px rgba(31,157,104,.12);
+    }
+
+    .primary {
+      min-width: 68px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .panel {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .active {
+      padding: 15px;
+    }
+
+    .label {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .english {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.28;
+    }
+
+    .chinese {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 13px;
+    }
+
+    .chip {
+      border: 0;
+      padding: 7px 9px;
+      border-radius: var(--radius);
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .small {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    details.panel > summary {
+      list-style: none;
+    }
+
+    details.panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.panel > summary::after {
+      content: "展开";
+      flex: none;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    details.panel[open] > summary::after {
+      content: "收起";
+    }
+
+    .toolbar {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      margin: 12px -14px 0;
+      padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: rgba(247,251,248,.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .toolbar-inner {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+      width: min(100%, 460px);
+      margin: 0 auto;
+    }
+
+    .tool {
+      display: grid;
+      min-height: 48px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tool svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 2.4;
+    }
+
+    .tool.active-tool {
+      border-color: rgba(31,157,104,.45);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tool.recording {
+      border-color: rgba(217,76,66,.5);
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .segments {
+      overflow: hidden;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 9px;
+      width: 100%;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: transparent;
+      color: inherit;
+      text-align: left;
+    }
+
+    .segment:first-child {
+      border-top: 0;
+    }
+
+    .time {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .segment strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .segment span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .segment.selected {
+      background: #f0f8f3;
+    }
+
+    .materials,
+    .vocab {
+      display: grid;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+
+    .material,
+    .vocab-card {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .material strong,
+    .vocab-card strong {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .material span,
+    .vocab-card span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .score {
+      margin-top: 11px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f7fbf8;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .script-tools {
+      display: grid;
+      gap: 9px;
+      padding: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 126px;
+      resize: vertical;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      outline: 0;
+      line-height: 1.42;
+    }
+
+    .script-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .secondary {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (min-width: 720px) {
+      body {
+        background: linear-gradient(180deg, #edf7f0, var(--bg));
+      }
+
+      .app {
+        padding-top: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" hidden>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8-13-8z"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19l-7-7 7-7"/><path d="M20 19l-7-7 7-7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7"/><path d="M4 5l7 7-7 7"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">S</div>
+        <h1>Shadow Loop</h1>
+      </div>
+      <div id="status" class="status">Ready</div>
+    </header>
+
+    <main>
+      <section class="player" aria-label="视频">
+        <div class="video-frame">
+          <div id="youtubePlayer" hidden></div>
+          <video id="nativeVideo" controls playsinline hidden></video>
+          <div id="emptyVideo" class="empty-video">粘贴 YouTube / TED / Vimeo / Podcast Transcript 链接</div>
+        </div>
+        <div class="source">
+          <input id="videoUrl" inputmode="url" autocomplete="off" placeholder="YouTube / TED / Vimeo / Lex / Dwarkesh / MP4 链接">
+          <button id="loadVideo" class="primary">载入</button>
+        </div>
+      </section>
+
+      <section class="panel active" aria-label="当前跟读句子">
+        <p class="label">当前句</p>
+        <p id="activeEnglish" class="english"></p>
+        <p id="activeChinese" class="chinese"></p>
+        <div id="chips" class="chips"></div>
+        <div id="score" class="score" hidden></div>
+        <audio id="recordingAudio" controls hidden></audio>
+      </section>
+
+      <details class="panel" aria-label="素材库">
+        <summary class="section-head">
+          <h2>黄仁勋素材库</h2>
+          <p class="small">点一下填入链接</p>
+        </summary>
+        <div id="materials" class="materials"></div>
+      </details>
+
+      <nav class="toolbar" aria-label="练习控制">
+        <div class="toolbar-inner">
+          <button id="prevSegment" class="tool" title="上一句"><svg><use href="#i-back"></use></svg></button>
+          <button id="playSegment" class="tool active-tool" title="播放当前句"><svg><use href="#i-play"></use></svg></button>
+          <button id="loopSegment" class="tool active-tool" title="循环当前句"><svg><use href="#i-loop"></use></svg></button>
+          <button id="speedSegment" class="tool" title="播放速度">0.75x</button>
+          <button id="recordSegment" class="tool" title="录音"><svg><use href="#i-mic"></use></svg></button>
+          <button id="replayRecord" class="tool" title="播放录音"><svg><use href="#i-replay"></use></svg></button>
+          <button id="nextSegment" class="tool" title="下一句"><svg><use href="#i-next"></use></svg></button>
+        </div>
+      </nav>
+
+      <section class="panel" aria-label="句子列表">
+        <div id="segments" class="segments"></div>
+      </section>
+
+      <section class="panel" aria-label="字幕编辑">
+        <div class="script-tools">
+          <textarea id="scriptText" spellcheck="false"></textarea>
+          <div class="script-actions">
+            <button id="saveScript" class="secondary">更新字幕</button>
+            <button id="importScript" class="secondary">导入字幕</button>
+            <button id="transcribeMedia" class="secondary">转写音频</button>
+            <button id="sampleScript" class="secondary">恢复样例</button>
+          </div>
+          <input id="scriptFile" class="file-input" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt">
+          <input id="mediaFile" class="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.webm,.mov">
+        </div>
+      </section>
+
+      <details class="panel" aria-label="生词本">
+        <summary class="section-head">
+          <h2>生词本</h2>
+          <button id="clearVocab" class="secondary">清空</button>
+        </summary>
+        <div id="vocab" class="vocab"></div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    const sampleScript = `00:00 Morning, everyone. Today I want to show you a small habit that changed my English. | 大家早上好。今天我想分享一个改变我英语的小习惯。
+00:05 I listen to one short sentence, pause, and copy the rhythm out loud. | 我听一句短句，暂停，然后大声模仿它的节奏。
+00:10 I do not chase every word. I chase the sound first. | 我不会追每一个单词。我先追声音。
+00:15 After a few rounds, the sentence starts to feel natural. | 几轮之后，这句话就开始变得自然。
+00:20 That is shadowing: listen, speak, compare, and repeat. | 这就是影子跟读：听、说、对比、重复。`;
+
+    const $ = (selector) => document.querySelector(selector);
+    const localService = "http://127.0.0.1:8787";
+    const vocabKey = "shadowLoopVocab";
+    const materials = [
+      ["Lex Fridman #494", "https://lexfridman.com/jensen-huang-transcript/", "完整 transcript，最适合主练", "https://www.youtube.com/watch?v=vif8NQcjVf0"],
+      ["Dwarkesh Patel", "https://www.dwarkesh.com/p/jensen-huang", "新内容，AI/芯片/商业表达", "https://www.youtube.com/watch?v=Hrbq66XqtCo"],
+      ["Acquired", "https://www.acquired.fm/episodes/jensen-huang", "长篇商业英语，页面有 transcript 入口", "https://www.youtube.com/watch?v=y6NfxiemvHg"],
+      ["Joe Rogan #2422", "https://singjupost.com/transcript-nvidias-jensen-huang-on-joe-rogan-podcast-2422/", "真实口语，适合进阶", "https://www.youtube.com/watch?v=3hptKYix4X8"],
+      ["60 Minutes", "https://www.rev.com/transcripts/nvidia-ceo-jensen-huang-60-minutes-interview", "短采访，适合入门", "https://www.youtube.com/watch?v=DpQQi2scsHo"],
+      ["Stanford GSB", "https://www.gsb.stanford.edu/insights/jensen-huang-how-use-first-principles-thinking-drive-decisions", "第一性原理和领导力", "https://www.youtube.com/watch?v=lXLBTBBil2U"],
+      ["GTC 2025 Keynote", "https://www.rev.com/transcripts/gtc-keynote-with-nvidia-ceo-jensen-huang", "发布会英语", "https://www.youtube.com/watch?v=_waPvOwL9Z8"],
+      ["CES 2026 Keynote", "https://www.rev.com/transcripts/nvidia-at-ces-2026", "产品发布表达"],
+      ["NVIDIA Fireside Chat", "https://www.rev.com/transcripts/nvidia-ceo-fireside-chat", "AI 产业访谈"],
+      ["Tech Unheard", "https://tech-unheard.simplecast.com/episodes/jensen-huang-on-leadership-and-ais-industrial-revolution-jv55swww/transcript", "短一些，适合轻量练习", "https://www.youtube.com/watch?v=g5llbNt7_Ik"],
+      ["Andrew Ng", "https://podcasts.happyscribe.com/lex-fridman-podcast-artificial-intelligence-ai/73-andrew-ng-deep-learning-education-and-real-world-ai", "清楚、教育型表达"],
+      ["Morris Chang", "https://podcasts.happyscribe.com/acquired/tsmc-founder-morris-chang", "半导体商业英语"],
+      ["Sam Altman", "https://lexfridman.com/sam-altman-2-transcript/", "AI 创业表达"]
+    ];
+    const els = {
+      status: $("#status"),
+      videoUrl: $("#videoUrl"),
+      loadVideo: $("#loadVideo"),
+      youtubePlayer: $("#youtubePlayer"),
+      nativeVideo: $("#nativeVideo"),
+      emptyVideo: $("#emptyVideo"),
+      activeEnglish: $("#activeEnglish"),
+      activeChinese: $("#activeChinese"),
+      chips: $("#chips"),
+      score: $("#score"),
+      materials: $("#materials"),
+      vocab: $("#vocab"),
+      clearVocab: $("#clearVocab"),
+      segments: $("#segments"),
+      scriptText: $("#scriptText"),
+      saveScript: $("#saveScript"),
+      importScript: $("#importScript"),
+      scriptFile: $("#scriptFile"),
+      transcribeMedia: $("#transcribeMedia"),
+      mediaFile: $("#mediaFile"),
+      sampleScript: $("#sampleScript"),
+      prevSegment: $("#prevSegment"),
+      nextSegment: $("#nextSegment"),
+      playSegment: $("#playSegment"),
+      loopSegment: $("#loopSegment"),
+      speedSegment: $("#speedSegment"),
+      recordSegment: $("#recordSegment"),
+      replayRecord: $("#replayRecord"),
+      recordingAudio: $("#recordingAudio")
+    };
+
+    const state = {
+      segments: [],
+      active: 0,
+      loop: true,
+      rate: 0.75,
+      media: "none",
+      ytPlayer: null,
+      ytReady: false,
+      raf: 0,
+      syncRaf: 0,
+      recorder: null,
+      recognition: null,
+      chunks: [],
+      stream: null,
+      lastRecording: null,
+      liveTranscript: ""
+    };
+
+    function setStatus(text) {
+      els.status.textContent = text;
+    }
+
+    function apiBase() {
+      return location.protocol === "file:" ? localService : "";
+    }
+
+    async function openLocalService(videoUrl = "") {
+      try {
+        const response = await fetch(`${localService}/api/health`, { cache: "no-store" });
+        const payload = await response.json();
+        if (payload.ok) {
+          const query = videoUrl ? `?video=${encodeURIComponent(videoUrl)}` : "";
+          location.replace(`${localService}/shadow-loop.html${query}`);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function parseClock(value) {
+      const clean = value.replace(",", ".").trim();
+      const parts = clean.split(":").map(Number);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return Number(clean) || 0;
+    }
+
+    function fmtTime(seconds) {
+      const whole = Math.max(0, Math.floor(seconds));
+      return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
+    }
+
+    function splitTranslation(text) {
+      const parts = text.split(/\s+[|｜]\s+/);
+      return { english: (parts[0] || "").trim(), chinese: (parts[1] || "").trim() };
+    }
+
+    function timestampOnly(line) {
+      return line.match(/^((?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?)$/);
+    }
+
+    function parseTranscript(text) {
+      const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const segments = [];
+
+      for (let i = 0; i < lines.length; i += 1) {
+        if (/^\d+$/.test(lines[i]) || /^WEBVTT/i.test(lines[i]) || /^NOTE\b/i.test(lines[i])) continue;
+
+        const copied = timestampOnly(lines[i]);
+        if (copied) {
+          const body = [];
+          let j = i + 1;
+          while (j < lines.length && !timestampOnly(lines[j]) && !lines[j].includes("-->")) {
+            if (!/^\d+$/.test(lines[j])) body.push(lines[j]);
+            j += 1;
+          }
+          if (body.length) segments.push({ start: parseClock(copied[1]), end: parseClock(copied[1]) + 4, ...splitTranslation(body.join(" ")) });
+          i = j - 1;
+          continue;
+        }
+
+        const srt = lines[i].match(/^(\d{1,2}:\d{2}:\d{2}[,.]\d+|\d{1,2}:\d{2}[,.]\d+)\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d+|\d{1,2}:\d{2}[,.]\d+)/);
+        if (srt) {
+          const body = lines[i + 1] || "";
+          const next = /[\u4e00-\u9fff]/.test(lines[i + 2] || "") ? lines[i + 2] : "";
+          const split = splitTranslation(next ? `${body} | ${next}` : body);
+          segments.push({ start: parseClock(srt[1]), end: parseClock(srt[2]), ...split });
+          i += next ? 2 : 1;
+          continue;
+        }
+
+        const timed = lines[i].match(/^\[?((?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?)\]?\s+(.+)$/);
+        const start = timed ? parseClock(timed[1]) : segments.length * 4;
+        segments.push({ start, end: start + 4, ...splitTranslation(timed ? timed[2] : lines[i]) });
+      }
+
+      return segments
+        .filter((segment) => segment.english)
+        .map((segment, index, all) => ({
+          ...segment,
+          end: all[index + 1] ? Math.max(segment.start + 1, all[index + 1].start) : Math.max(segment.end, segment.start + 4)
+        }));
+    }
+
+    function renderActive() {
+      const segment = state.segments[state.active];
+      if (!segment) return;
+      els.activeEnglish.textContent = segment.english;
+      els.activeChinese.textContent = segment.chinese || "";
+      els.score.hidden = true;
+      els.chips.replaceChildren(...segment.english
+        .replace(/[^\w'\s-]/g, "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 12)
+        .map((word) => {
+          const chip = document.createElement("button");
+          chip.className = "chip";
+          chip.textContent = word;
+          chip.title = "加入生词本";
+          chip.addEventListener("click", () => addVocab(word, segment.english));
+          return chip;
+        }));
+
+      [...els.segments.children].forEach((node, index) => node.classList.toggle("selected", index === state.active));
+    }
+
+    function renderSegments() {
+      els.segments.replaceChildren(...state.segments.map((segment, index) => {
+        const button = document.createElement("button");
+        button.className = `segment${index === state.active ? " selected" : ""}`;
+        button.innerHTML = `<span class="time">${fmtTime(segment.start)}</span><span><strong></strong><span></span></span>`;
+        button.querySelector("strong").textContent = segment.english;
+        button.querySelector("span span").textContent = segment.chinese || "";
+        button.addEventListener("click", () => {
+          state.active = index;
+          renderActive();
+        });
+        return button;
+      }));
+      renderActive();
+    }
+
+    function segmentIndexAt(seconds) {
+      return state.segments.findIndex((segment) => seconds >= segment.start && seconds < segment.end);
+    }
+
+    function startSubtitleSync() {
+      cancelAnimationFrame(state.syncRaf);
+      const tick = () => {
+        const index = segmentIndexAt(getMediaTime());
+        if (index >= 0 && index !== state.active) {
+          state.active = index;
+          renderActive();
+        }
+        state.syncRaf = requestAnimationFrame(tick);
+      };
+      state.syncRaf = requestAnimationFrame(tick);
+    }
+
+    function clearScript(message = "载入视频后会尝试读取公开字幕", detail = "没有公开字幕时，可以导入 .srt / .vtt 字幕文件。") {
+      state.segments = [];
+      state.active = 0;
+      els.activeEnglish.textContent = message;
+      els.activeChinese.textContent = detail;
+      els.chips.replaceChildren();
+      els.segments.replaceChildren();
+      els.scriptText.value = "";
+    }
+
+    function savedVocab() {
+      return JSON.parse(localStorage.getItem(vocabKey) || "[]");
+    }
+
+    function saveVocab(words) {
+      localStorage.setItem(vocabKey, JSON.stringify(words.slice(0, 200)));
+    }
+
+    function addVocab(word, sentence) {
+      const clean = word.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+      if (!clean || clean.length < 2) return;
+      const words = savedVocab().filter((item) => item.word !== clean);
+      words.unshift({ word: clean, sentence, at: Date.now() });
+      saveVocab(words);
+      renderVocab();
+      setStatus("已加生词");
+    }
+
+    function renderVocab() {
+      const words = savedVocab();
+      if (!words.length) {
+        els.vocab.innerHTML = `<div class="vocab-card"><strong>还没有生词</strong><span>点当前句里的英文词块，就会加入这里。</span></div>`;
+        return;
+      }
+      els.vocab.replaceChildren(...words.slice(0, 20).map((item) => {
+        const card = document.createElement("button");
+        card.className = "vocab-card";
+        card.innerHTML = `<strong></strong><span></span>`;
+        card.querySelector("strong").textContent = item.word;
+        card.querySelector("span").textContent = item.sentence || "Shadow Loop";
+        card.addEventListener("click", () => {
+          card.querySelector("strong").textContent = item.sentence || item.word;
+          card.querySelector("span").textContent = item.word;
+        });
+        return card;
+      }));
+    }
+
+    function renderMaterials() {
+      els.materials.replaceChildren(...materials.map(([title, captionUrl, note, mediaUrl]) => {
+        const button = document.createElement("button");
+        button.className = "material";
+        button.innerHTML = `<strong></strong><span></span>`;
+        button.querySelector("strong").textContent = title;
+        button.querySelector("span").textContent = mediaUrl ? `${note}；已配视频源` : `${note}；仅字幕源`;
+        button.addEventListener("click", () => {
+          els.videoUrl.value = mediaUrl || captionUrl;
+          loadMedia(captionUrl);
+        });
+        return button;
+      }));
+    }
+
+    function sameUrl(a, b) {
+      try {
+        const left = new URL(/^https?:\/\//i.test(a) ? a : `https://${a}`);
+        const right = new URL(/^https?:\/\//i.test(b) ? b : `https://${b}`);
+        return left.hostname.replace(/^www\./, "") === right.hostname.replace(/^www\./, "") && left.pathname.replace(/\/$/, "") === right.pathname.replace(/\/$/, "");
+      } catch {
+        return false;
+      }
+    }
+
+    function materialForCaption(url) {
+      return materials.find((item) => sameUrl(url, item[1]));
+    }
+
+    function applyScript(text) {
+      const parsed = parseTranscript(text);
+      if (!parsed.length) {
+        setStatus("字幕为空");
+        return;
+      }
+      state.segments = parsed;
+      state.active = 0;
+      els.scriptText.value = text;
+      renderSegments();
+      startSubtitleSync();
+      setStatus(`${parsed.length} 句`);
+    }
+
+    function extractYouTubeId(value) {
+      let raw = value.trim();
+      if (!/^https?:\/\//i.test(raw) && /(youtube\.com|youtu\.be)/i.test(raw)) raw = `https://${raw}`;
+      try {
+        const url = new URL(raw);
+        if (url.hostname.includes("youtu.be")) return url.pathname.split("/").filter(Boolean)[0] || "";
+        if (url.hostname.includes("youtube.com")) {
+          if (url.searchParams.get("v")) return url.searchParams.get("v");
+          const match = url.pathname.match(/\/(?:embed|shorts|live|v)\/([\w-]{11})/);
+          return match ? match[1] : "";
+        }
+      } catch {
+        return "";
+      }
+      return "";
+    }
+
+    function isCaptionSource(value) {
+      let raw = value.trim();
+      if (!/^https?:\/\//i.test(raw) && /(ted\.com|vimeo\.com|lexfridman\.com|dwarkesh\.com)/i.test(raw)) raw = `https://${raw}`;
+      try {
+        const host = new URL(raw).hostname;
+        return host.includes("ted.com") || host.includes("vimeo.com") || host.includes("lexfridman.com") || host.includes("dwarkesh.com");
+      } catch {
+        return false;
+      }
+    }
+
+    function ensureYouTubeApi() {
+      if (window.YT?.Player) return Promise.resolve();
+      if (!window.__shadowLoopYT) {
+        window.__shadowLoopYT = new Promise((resolve) => {
+          window.onYouTubeIframeAPIReady = resolve;
+          const script = document.createElement("script");
+          script.src = "https://www.youtube.com/iframe_api";
+          document.head.append(script);
+        });
+      }
+      return window.__shadowLoopYT;
+    }
+
+    async function loadMedia(captionUrl = "") {
+      const url = els.videoUrl.value.trim();
+      if (location.protocol === "file:") {
+        setStatus("连接服务");
+        if (await openLocalService(url)) return;
+        clearScript("请先启动本地服务", "然后打开 http://你的电脑IP:8787/shadow-loop.html；不要直接双击 HTML 文件。");
+        setStatus("服务未连接");
+        return;
+      }
+      const matched = captionUrl ? null : materialForCaption(url);
+      if (matched?.[3]) {
+        els.videoUrl.value = matched[3];
+        loadMedia(matched[1]);
+        return;
+      }
+      const ytId = extractYouTubeId(url);
+      cancelAnimationFrame(state.raf);
+
+      if (ytId) {
+        els.emptyVideo.hidden = true;
+        els.nativeVideo.hidden = true;
+        els.youtubePlayer.hidden = false;
+        await ensureYouTubeApi();
+        const playerVars = { playsinline: 1, modestbranding: 1, rel: 0 };
+        if (location.protocol !== "file:") playerVars.origin = location.origin;
+        if (!state.ytPlayer) {
+          state.ytPlayer = new YT.Player("youtubePlayer", {
+            videoId: ytId,
+            playerVars,
+            events: { onReady: () => { state.ytReady = true; } }
+          });
+        } else {
+          state.ytPlayer.loadVideoById(ytId);
+          state.ytPlayer.pauseVideo();
+        }
+        state.media = "youtube";
+        setStatus(captionUrl ? "载入配套字幕" : "找公开字幕");
+        fetchCaptions(captionUrl || url);
+        return;
+      }
+
+      if (/^https?:\/\/.+\.(mp4|webm|ogg|mp3|m4a|wav|mov)(\?.*)?$/i.test(url)) {
+        els.emptyVideo.hidden = true;
+        els.youtubePlayer.hidden = true;
+        els.nativeVideo.hidden = false;
+        els.nativeVideo.src = url;
+        state.media = "native";
+        if (captionUrl) fetchCaptions(captionUrl);
+        else setStatus("音视频已载入");
+        return;
+      }
+
+      if (isCaptionSource(url)) {
+        els.emptyVideo.hidden = false;
+        els.emptyVideo.textContent = "这是字幕来源，不含音频；请粘贴 YouTube / MP3 / MP4，或点素材库里“已配视频源”的条目。";
+        els.youtubePlayer.hidden = true;
+        els.nativeVideo.hidden = true;
+        state.media = "none";
+        setStatus("找公开字幕");
+        fetchCaptions(url);
+        return;
+      }
+
+      setStatus(url ? "链接不可用" : "等待链接");
+    }
+
+    async function fetchCaptions(url) {
+      if (location.protocol === "file:") {
+        clearScript("请用本地服务打开这个页面", "如果服务已经启动，页面会自动跳转到 http://127.0.0.1:8787/shadow-loop.html。");
+        setStatus("服务未连接");
+        return;
+      }
+      try {
+        const response = await fetch(`${apiBase()}/api/captions?url=${encodeURIComponent(url)}`);
+        const payload = await response.json().catch(() => ({ error: "本地字幕服务没有响应" }));
+        if (!response.ok || !payload.ok || !payload.script) throw new Error(payload.error || "没有公开字幕");
+        applyScript(payload.script);
+        setStatus(`字幕: ${payload.source || "公开"}`);
+      } catch (error) {
+        clearScript("没有读到这个视频的公开字幕", `原因：${error.message || "未知错误"}。可以导入 .srt / .vtt 字幕继续跟读。`);
+        setStatus("无公开字幕");
+      }
+    }
+
+    async function boot() {
+      setRate(state.rate);
+      runSelfCheck();
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("service-worker.js").catch(() => {});
+      }
+      if (location.protocol === "file:") {
+        clearScript("正在连接本地服务", "如果服务已经启动，会自动跳到 http://127.0.0.1:8787/shadow-loop.html。");
+        setStatus("连接服务");
+        if (await openLocalService()) return;
+        clearScript("请先启动本地服务", "然后打开 http://你的电脑IP:8787/shadow-loop.html；不要直接双击 HTML 文件。");
+        setStatus("服务未连接");
+        return;
+      }
+      clearScript();
+      setStatus("等待视频");
+      const startupVideo = new URLSearchParams(location.search).get("video");
+      if (startupVideo) {
+        els.videoUrl.value = startupVideo;
+        loadMedia();
+      }
+    }
+
+    function importTranscriptFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        applyScript(String(reader.result || ""));
+        setStatus("字幕已导入");
+      };
+      reader.onerror = () => setStatus("导入失败");
+      reader.readAsText(file);
+    }
+
+    async function transcribeMediaFile(file) {
+      if (!file) return;
+      if (location.protocol === "file:") {
+        setStatus("连接服务");
+        if (await openLocalService()) return;
+        setStatus("服务未连接");
+        return;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      els.transcribeMedia.disabled = true;
+      setStatus("本机转写中");
+      clearScript("本机 Whisper 转写中", "长音频会需要几分钟；文件只在本机临时处理。");
+      try {
+        const response = await fetch(`${apiBase()}/api/transcribe`, { method: "POST", body: form });
+        const payload = await response.json();
+        if (!payload.ok || !payload.script) throw new Error(payload.error || "转写失败");
+        applyScript(payload.script);
+        setStatus(`字幕: ${payload.source || "本机转写"}`);
+      } catch (error) {
+        clearScript("本机转写不可用", error.message || "请确认 whisper.cpp 和模型已安装。");
+        setStatus("转写失败");
+      } finally {
+        els.transcribeMedia.disabled = false;
+      }
+    }
+
+    function wordsOf(text) {
+      return text.toLowerCase().match(/[a-z']+/g) || [];
+    }
+
+    function sentenceFeedback(target, spoken) {
+      const targetWords = wordsOf(target);
+      const spokenWords = wordsOf(spoken);
+      const said = new Set(spokenWords);
+      const missed = targetWords.filter((word) => !said.has(word));
+      const extra = spokenWords.filter((word) => !targetWords.includes(word));
+      const completeness = Math.round(((targetWords.length - missed.length) / Math.max(1, targetWords.length)) * 100);
+      const extraPenalty = Math.min(20, Math.round((extra.length / Math.max(1, targetWords.length)) * 100));
+      const score = Math.max(0, completeness - extraPenalty);
+      const advice = score >= 85
+        ? "整体不错，下一轮重点模仿停顿和重音。"
+        : score >= 60
+          ? "能跟上大意，下一轮放慢到 0.75x，把漏掉的词补齐。"
+          : "先拆成更短的 chunk，读准前半句再接后半句。";
+      return { score, completeness, missed: [...new Set(missed)].slice(0, 8), extra: [...new Set(extra)].slice(0, 5), advice };
+    }
+
+    function renderSpeechFeedback(spoken) {
+      const segment = state.segments[state.active];
+      if (!segment) return;
+      const feedback = sentenceFeedback(segment.english, spoken);
+      feedback.missed.filter((word) => word.length > 3).forEach((word) => addVocab(word, segment.english));
+      els.score.textContent = `AI反馈 ${feedback.score}分。完整度 ${feedback.completeness}%。漏读/没识别准：${feedback.missed.join(", ") || "无"}。多读了：${feedback.extra.join(", ") || "无"}。${feedback.advice}`;
+    }
+
+    function browserRecognition() {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) return null;
+      const recognition = new Recognition();
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        state.liveTranscript = [...event.results].map((result) => result[0]?.transcript || "").join(" ");
+      };
+      recognition.onerror = () => {};
+      return recognition;
+    }
+
+    async function scoreRecording(blob) {
+      if (!blob || location.protocol === "file:") return;
+      const segment = state.segments[state.active];
+      if (!segment) return;
+      els.score.hidden = false;
+      els.score.textContent = "AI评分中：正在识别你的录音。";
+      if (state.liveTranscript.trim()) {
+        renderSpeechFeedback(state.liveTranscript);
+        return;
+      }
+      const form = new FormData();
+      form.append("file", blob, "recording.webm");
+      try {
+        const response = await fetch(`${apiBase()}/api/transcribe`, { method: "POST", body: form });
+        const payload = await response.json();
+        if (!payload.ok || !payload.script) throw new Error(payload.error || "无法识别录音");
+        const spoken = parseTranscript(payload.script).map((item) => item.english).join(" ");
+        renderSpeechFeedback(spoken);
+      } catch (error) {
+        els.score.textContent = `AI评分暂不可用：浏览器没有识别到语音，且${error.message || "本机 Whisper 未安装"}`;
+      }
+    }
+
+    function setRate(rate) {
+      state.rate = rate;
+      els.speedSegment.textContent = `${rate}x`;
+      els.nativeVideo.playbackRate = rate;
+      if (state.ytPlayer?.setPlaybackRate) state.ytPlayer.setPlaybackRate(rate);
+    }
+
+    function getMediaTime() {
+      if (state.media === "native") return els.nativeVideo.currentTime;
+      if (state.media === "youtube" && state.ytReady) return state.ytPlayer.getCurrentTime();
+      return 0;
+    }
+
+    function pauseMedia() {
+      if (state.media === "native") els.nativeVideo.pause();
+      if (state.media === "youtube" && state.ytReady) state.ytPlayer.pauseVideo();
+    }
+
+    async function seekAndPlay(seconds) {
+      if (state.media === "native") {
+        els.nativeVideo.currentTime = seconds;
+        els.nativeVideo.playbackRate = state.rate;
+        await els.nativeVideo.play();
+      } else if (state.media === "youtube" && state.ytReady) {
+        state.ytPlayer.seekTo(seconds, true);
+        state.ytPlayer.setPlaybackRate(state.rate);
+        state.ytPlayer.playVideo();
+      } else {
+        setStatus("先载入视频");
+      }
+    }
+
+    function monitorLoop() {
+      cancelAnimationFrame(state.raf);
+      const segment = state.segments[state.active];
+      if (!segment) return;
+      const tick = () => {
+        if (getMediaTime() >= segment.end - 0.08) {
+          if (state.loop) {
+            seekAndPlay(segment.start);
+            state.raf = requestAnimationFrame(tick);
+          } else {
+            pauseMedia();
+          }
+          return;
+        }
+        state.raf = requestAnimationFrame(tick);
+      };
+      state.raf = requestAnimationFrame(tick);
+    }
+
+    async function playCurrent() {
+      const segment = state.segments[state.active];
+      if (!segment) return;
+      try {
+        await seekAndPlay(segment.start);
+        monitorLoop();
+      } catch {
+        setStatus("点击视频后重试");
+      }
+    }
+
+    function moveSegment(delta) {
+      state.active = Math.min(state.segments.length - 1, Math.max(0, state.active + delta));
+      renderActive();
+      playCurrent();
+    }
+
+    async function toggleRecording() {
+      if (state.recorder?.state === "recording") {
+        state.recorder.stop();
+        return;
+      }
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.chunks = [];
+        state.liveTranscript = "";
+        state.recorder = new MediaRecorder(state.stream);
+        state.recognition = browserRecognition();
+        state.recorder.ondataavailable = (event) => state.chunks.push(event.data);
+        state.recorder.onstop = () => {
+          const blob = new Blob(state.chunks, { type: "audio/webm" });
+          state.lastRecording = blob;
+          els.recordingAudio.src = URL.createObjectURL(blob);
+          els.recordingAudio.hidden = false;
+          state.stream.getTracks().forEach((track) => track.stop());
+          try { state.recognition?.stop(); } catch {}
+          els.recordSegment.classList.remove("recording");
+          setStatus("录音已保存");
+          setTimeout(() => scoreRecording(blob), 250);
+        };
+        state.recorder.start();
+        try { state.recognition?.start(); } catch {}
+        els.recordSegment.classList.add("recording");
+        setStatus("录音中");
+      } catch {
+        setStatus("麦克风不可用");
+      }
+    }
+
+    function runSelfCheck() {
+      const parsed = parseTranscript("00:01 Hello there. | 你好\n00:04 Good morning. | 早上好");
+      console.assert(parsed.length === 2 && parsed[0].end === 4, "transcript parser failed");
+      const copied = parseTranscript("0:01\nHello from copied transcript\n0:04\nSecond line");
+      console.assert(copied.length === 2 && copied[0].english === "Hello from copied transcript", "copied transcript parser failed");
+      console.assert(extractYouTubeId("https://youtu.be/abcdefghijk") === "abcdefghijk", "youtube parser failed");
+      console.assert(extractYouTubeId("https://www.youtube.com/live/abcdefghijk?si=1") === "abcdefghijk", "youtube live parser failed");
+      console.assert(isCaptionSource("https://vimeo.com/980152407") && isCaptionSource("https://www.ted.com/talks/example") && isCaptionSource("https://lexfridman.com/jensen-huang-transcript/"), "caption source parser failed");
+      console.assert(wordsOf("Hello, AI world.").length === 3, "word parser failed");
+      console.assert(sentenceFeedback("hello ai world", "hello world").missed[0] === "ai", "feedback failed");
+      console.assert(sentenceFeedback("hello ai world", "hello strange world").score < 100, "extra word penalty failed");
+      state.segments = [{ start: 0, end: 1, english: "hello ai world" }];
+      state.active = 0;
+      renderSpeechFeedback("hello world");
+      console.assert(els.score.textContent.includes("完整度"), "speech feedback render failed");
+      console.assert(materialForCaption("https://lexfridman.com/jensen-huang-transcript/")?.[3]?.includes("youtube.com"), "material media match failed");
+      console.assert(materialForCaption("lexfridman.com/jensen-huang-transcript")?.[3]?.includes("youtube.com"), "bare material media match failed");
+      state.segments = [{ start: 0, end: 1, english: "a" }, { start: 1, end: 2, english: "b" }];
+      console.assert(segmentIndexAt(1.2) === 1, "subtitle sync index failed");
+      state.segments = [];
+    }
+
+    renderMaterials();
+    renderVocab();
+    els.loadVideo.addEventListener("click", () => loadMedia());
+    els.videoUrl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") loadMedia();
+    });
+    els.saveScript.addEventListener("click", () => applyScript(els.scriptText.value));
+    els.importScript.addEventListener("click", () => els.scriptFile.click());
+    els.scriptFile.addEventListener("change", () => importTranscriptFile(els.scriptFile.files[0]));
+    els.transcribeMedia.addEventListener("click", () => els.mediaFile.click());
+    els.mediaFile.addEventListener("change", () => transcribeMediaFile(els.mediaFile.files[0]));
+    els.sampleScript.addEventListener("click", () => applyScript(sampleScript));
+    els.clearVocab.addEventListener("click", () => {
+      saveVocab([]);
+      renderVocab();
+      setStatus("生词已清空");
+    });
+    els.playSegment.addEventListener("click", playCurrent);
+    els.prevSegment.addEventListener("click", () => moveSegment(-1));
+    els.nextSegment.addEventListener("click", () => moveSegment(1));
+    els.loopSegment.addEventListener("click", () => {
+      state.loop = !state.loop;
+      els.loopSegment.classList.toggle("active-tool", state.loop);
+      setStatus(state.loop ? "循环开" : "循环关");
+    });
+    els.speedSegment.addEventListener("click", () => {
+      const rates = [0.75, 1, 0.85, 0.6];
+      setRate(rates[(rates.indexOf(state.rate) + 1) % rates.length]);
+    });
+    els.recordSegment.addEventListener("click", toggleRecording);
+    els.replayRecord.addEventListener("click", () => {
+      if (els.recordingAudio.src) els.recordingAudio.play();
+      else setStatus("暂无录音");
+    });
+
+    boot();
+  </script>
+</body>
+</html>

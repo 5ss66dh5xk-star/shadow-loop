@@ -1,0 +1,19 @@
+{
+  "name": "Shadow Loop",
+  "short_name": "Shadow Loop",
+  "description": "English shadowing practice with public video links and imported subtitles.",
+  "start_url": "/shadow-loop.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7fbf8",
+  "theme_color": "#1f9d68",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/shadow-loop-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
